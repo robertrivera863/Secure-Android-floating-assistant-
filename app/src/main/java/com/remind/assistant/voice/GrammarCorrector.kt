@@ -1,7 +1,5 @@
 package com.remind.assistant.voice
 
-import java.util.regex.Pattern
-
 object GrammarCorrector {
     
     private val commonErrors = mapOf(
@@ -9,28 +7,26 @@ object GrammarCorrector {
         "your" to "you're",
         "their" to "they're",
         "wats" to "what's",
+        "wat's" to "what's",
         "cant" to "can't",
         "dont" to "don't",
         "doesnt" to "doesn't",
         "isnt" to "isn't",
         "arent" to "aren't",
-        "willnt" to "won't",
-        "i " to "I ",
-        "i'" to "I'"
+        "willnt" to "won't"
     )
     
-    private val punctuationPattern = Pattern.compile("[.!?]+$")
-    
     fun correct(text: String): String {
-        var corrected = text.lowercase()
-        
+        var corrected = text
         commonErrors.forEach { (wrong, right) ->
-            corrected = corrected.replace(wrong, right)
+            corrected = corrected.replace(wrong, right, ignoreCase = true)
         }
         
-        corrected = corrected.replaceFirstChar { it.uppercase() }
+        if (corrected.isNotEmpty()) {
+            corrected = corrected[0].uppercaseChar() + corrected.substring(1)
+        }
         
-        if (!punctuationPattern.matcher(corrected).find()) {
+        if (!corrected.endsWith(".") && !corrected.endsWith("!") && !corrected.endsWith("?")) {
             corrected = "$corrected."
         }
         
