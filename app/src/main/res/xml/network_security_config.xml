@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <tls-version-tls12-enabled>true</tls-version-tls12-enabled>
+        <tls-version-tls13-enabled>true</tls-version-tls13-enabled>
+    </base-config>
+</network-security-config>

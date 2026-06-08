@@ -1,0 +1,3 @@
+# This file must *NOT* be checked into Version Control Systems
+# To set up the SDK location, create a local.properties file:
+# sdk.dir=/path/to/Android/Sdk
