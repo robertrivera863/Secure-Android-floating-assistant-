@@ -1,4 +1,4 @@
-# Secure Reminder Assistant
+# Secure Android Floating Assistant
 
 An Android app with floating overlay, end-to-end encryption, anti-detection protection, and AI-powered coding help.
 
