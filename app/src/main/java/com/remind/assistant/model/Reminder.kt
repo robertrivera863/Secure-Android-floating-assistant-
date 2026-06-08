@@ -10,7 +10,9 @@ data class Reminder(
     val title: String,
     val description: String = "",
     val isCompleted: Boolean = false,
+    val priority: Int = 1,
     val createdAt: Long = System.currentTimeMillis(),
     val dueDate: Long? = null,
-    val encryptedContent: String? = null
+    val encryptedContent: String? = null,
+    val reminderType: String = "general"
 )

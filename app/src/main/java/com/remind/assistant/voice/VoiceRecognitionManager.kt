@@ -2,16 +2,13 @@ package com.remind.assistant.voice
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.widget.Toast
-import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import com.google.mlkit.vision.text.TextRecognizer
-import com.google.mlkit.vision.text.latin.TextRecognizerOptions
-import kotlinx.coroutines.tasks.await
 import java.util.Locale
 
 class VoiceRecognitionManager(private val context: Context? = null) {
@@ -20,17 +17,17 @@ class VoiceRecognitionManager(private val context: Context? = null) {
     private var recognitionListener: RecognitionListener? = null
     
     fun startListening(onResult: (String) -> Unit) {
-        if (context == null) return
+        val ctx = context ?: return
         
         if (ContextCompat.checkSelfPermission(
-                context,
+                ctx,
                 Manifest.permission.RECORD_AUDIO
             ) != PackageManager.PERMISSION_GRANTED) {
-            Toast.makeText(context, "Microphone permission required", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, "Microphone permission required", Toast.LENGTH_SHORT).show()
             return
         }
         
-        speechRecognizer = SpeechRecognizer.createSpeechRecognizer(context)
+        speechRecognizer = SpeechRecognizer.createSpeechRecognizer(ctx)
         recognitionListener = object : RecognitionListener {
             override fun onReadyForSpeech(params: android.os.Bundle?) {}
             override fun onBeginningOfSpeech() {}

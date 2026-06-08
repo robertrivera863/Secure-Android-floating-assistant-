@@ -8,11 +8,12 @@ import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.remind.assistant.R
 import com.remind.assistant.ui.OverlayContent
 import com.remind.assistant.security.AntiDetectionManager
+import com.remind.assistant.model.ReminderViewModel
+import androidx.lifecycle.ViewModelProvider
 
 class OverlayService : Service() {
     
@@ -20,6 +21,7 @@ class OverlayService : Service() {
     private lateinit var windowManager: WindowManager
     private lateinit var params: WindowManager.LayoutParams
     private lateinit var antiDetection: AntiDetectionManager
+    private var viewModel: ReminderViewModel? = null
     
     override fun onCreate() {
         super.onCreate()
@@ -29,6 +31,10 @@ class OverlayService : Service() {
             stopSelf()
             return
         }
+        
+        viewModel = ViewModelProvider.AndroidViewModelFactory.getInstance(application)
+            .create(ReminderViewModel::class.java)
+            .apply { ReminderViewModel(application) }
         
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         
@@ -72,7 +78,8 @@ class OverlayService : Service() {
         composeHost?.setContent {
             OverlayContent(
                 onDismiss = { stopSelf() },
-                onVoiceToggle = { enabled -> /* Voice state */ }
+                onVoiceToggle = { enabled -> /* Voice state */ },
+                viewModel = viewModel
             )
         }
         
