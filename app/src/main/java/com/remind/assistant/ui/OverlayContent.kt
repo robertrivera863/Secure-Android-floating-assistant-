@@ -155,11 +155,24 @@ fun OverlayContent(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        Text(
-            text = "Close",
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.clickable { onDismiss() }
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = "Clear",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.clickable {
+                    reminderText = ""
+                    aiResponse = null
+                }
+            )
+            Text(
+                text = "Close",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.clickable { onDismiss() }
+            )
+        }
     }
 }
 

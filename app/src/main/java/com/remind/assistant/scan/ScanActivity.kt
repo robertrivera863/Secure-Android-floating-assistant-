@@ -243,6 +243,19 @@ private fun ScanScreen(
             )
         }
 
+        if (scannedText.isNotBlank() || aiAnswer != null) {
+            Button(
+                onClick = {
+                    scannedText = ""
+                    aiAnswer = null
+                    status = null
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Clear for new page")
+            }
+        }
+
         status?.let {
             Text(it, style = MaterialTheme.typography.bodySmall)
         }

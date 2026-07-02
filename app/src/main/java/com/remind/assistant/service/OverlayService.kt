@@ -75,11 +75,13 @@ class OverlayService : Service() {
         val composeHost = overlayView?.findViewById<androidx.compose.ui.platform.ComposeView>(R.id.compose_host)
         composeHost?.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         composeHost?.setContent {
-            OverlayContent(
-                onDismiss = { stopSelf() },
-                onVoiceToggle = { enabled -> /* Voice state */ },
-                viewModel = viewModel
-            )
+            com.remind.assistant.ui.theme.ReminAssistantTheme {
+                OverlayContent(
+                    onDismiss = { stopSelf() },
+                    onVoiceToggle = { /* Voice state */ },
+                    viewModel = viewModel
+                )
+            }
         }
         
         overlayView?.let {

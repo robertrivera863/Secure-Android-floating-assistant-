@@ -10,7 +10,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.remind.assistant.scan.ScanActivity
 import com.remind.assistant.security.AntiDetectionManager
@@ -122,6 +121,7 @@ private fun SettingsTab(settings: AiSettingsStore) {
     var apiKey by remember { mutableStateOf(settings.getApiKey()) }
     var baseUrl by remember { mutableStateOf(settings.getBaseUrl()) }
     var model by remember { mutableStateOf(settings.getModel()) }
+    var preset by remember { mutableStateOf(detectPreset(baseUrl)) }
     var saved by remember { mutableStateOf(false) }
 
     Column(
@@ -136,6 +136,39 @@ private fun SettingsTab(settings: AiSettingsStore) {
             style = MaterialTheme.typography.bodyMedium
         )
 
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PresetChip(
+                label = "OpenAI",
+                selected = preset == AiPreset.OPENAI
+            ) {
+                preset = AiPreset.OPENAI
+                baseUrl = "https://api.openai.com/v1"
+                model = "gpt-4o-mini"
+            }
+            PresetChip(
+                label = "Groq",
+                selected = preset == AiPreset.GROQ
+            ) {
+                preset = AiPreset.GROQ
+                baseUrl = "https://api.groq.com/openai/v1"
+                model = "llama-3.1-8b-instant"
+            }
+            PresetChip(
+                label = "OpenRouter",
+                selected = preset == AiPreset.OPENROUTER
+            ) {
+                preset = AiPreset.OPENROUTER
+                baseUrl = "https://openrouter.ai/api/v1"
+                model = "gpt-4o-mini" // or any OpenRouter model id
+            }
+            PresetChip(
+                label = "Custom",
+                selected = preset == AiPreset.CUSTOM
+            ) {
+                preset = AiPreset.CUSTOM
+            }
+        }
+
         OutlinedTextField(
             value = apiKey,
             onValueChange = { apiKey = it },
@@ -145,7 +178,10 @@ private fun SettingsTab(settings: AiSettingsStore) {
         )
         OutlinedTextField(
             value = baseUrl,
-            onValueChange = { baseUrl = it },
+            onValueChange = {
+                baseUrl = it
+                preset = detectPreset(it)
+            },
             label = { Text("API base URL") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
@@ -173,6 +209,25 @@ private fun SettingsTab(settings: AiSettingsStore) {
         }
     }
 }
+
+private enum class AiPreset { OPENAI, GROQ, OPENROUTER, CUSTOM }
+
+@Composable
+private fun PresetChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label) }
+    )
+}
+
+private fun detectPreset(baseUrl: String): AiPreset =
+    when (baseUrl.removeSuffix("/")) {
+        "https://api.openai.com/v1" -> AiPreset.OPENAI
+        "https://api.groq.com/openai/v1" -> AiPreset.GROQ
+        "https://openrouter.ai/api/v1" -> AiPreset.OPENROUTER
+        else -> AiPreset.CUSTOM
+    }
 
 @Composable
 private fun ScanShortcutTab(onOpenScan: () -> Unit) {

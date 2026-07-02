@@ -49,8 +49,12 @@ app/build/outputs/apk/debug/app-debug.apk
 ## Install
 
 1. Enable install from unknown sources on your Android phone
-2. Install the APK
-3. Grant **overlay** and **camera** permissions when asked
+2. Download the latest APK:
+   - **Actions:** open the latest green [Build APK](https://github.com/robertrivera863/Secure-Android-floating-assistant-/actions) run → **Artifacts** → `study-overlay-apk`
+   - **Or build locally:** `./gradlew assembleDebug`
+3. Install the APK
+4. Grant **overlay** and **camera** permissions when asked
+5. Open **AI Settings** and add your API key
 
 ## Honest limits
 
