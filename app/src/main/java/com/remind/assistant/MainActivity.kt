@@ -5,79 +5,185 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.remind.assistant.scan.ScanActivity
 import com.remind.assistant.security.AntiDetectionManager
 import com.remind.assistant.service.OverlayService
+import com.remind.assistant.settings.AiSettingsStore
 import com.remind.assistant.ui.theme.ReminAssistantTheme
 
 class MainActivity : ComponentActivity() {
-    
+
     private lateinit var antiDetection: AntiDetectionManager
-    
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        
+
         antiDetection = AntiDetectionManager(this)
         if (!antiDetection.performSecurityCheck()) {
             finish()
             return
         }
-        
+
+        val settings = AiSettingsStore(this)
+
         setContent {
             ReminAssistantTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    MainScreen()
+                    MainScreen(
+                        settings = settings,
+                        onStartOverlay = {
+                            startService(Intent(this@MainActivity, OverlayService::class.java))
+                        },
+                        onStopOverlay = {
+                            stopService(Intent(this@MainActivity, OverlayService::class.java))
+                        },
+                        onOpenScan = {
+                            startActivity(Intent(this@MainActivity, ScanActivity::class.java))
+                        }
+                    )
                 }
             }
         }
     }
-    
-    @Composable
-    fun MainScreen() {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+}
+
+@Composable
+private fun MainScreen(
+    settings: AiSettingsStore,
+    onStartOverlay: () -> Unit,
+    onStopOverlay: () -> Unit,
+    onOpenScan: () -> Unit
+) {
+    var tab by remember { mutableIntStateOf(0) }
+    val tabs = listOf("Home", "AI Settings", "Scan")
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        TabRow(selectedTabIndex = tab) {
+            tabs.forEachIndexed { index, label ->
+                Tab(
+                    selected = tab == index,
+                    onClick = { tab = index },
+                    text = { Text(label) }
+                )
+            }
+        }
+
+        when (tab) {
+            0 -> HomeTab(onStartOverlay, onStopOverlay, onOpenScan)
+            1 -> SettingsTab(settings)
+            2 -> ScanShortcutTab(onOpenScan)
+        }
+    }
+}
+
+@Composable
+private fun HomeTab(
+    onStartOverlay: () -> Unit,
+    onStopOverlay: () -> Unit,
+    onOpenScan: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .padding(16.dp)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text("Study Overlay", style = MaterialTheme.typography.headlineMedium)
+        Text(
+            "Floating assistant for reminders and notes while browsing. Scan paper with the camera and ask AI to answer questions.",
+            style = MaterialTheme.typography.bodyMedium
+        )
+
+        Button(onClick = onStartOverlay, modifier = Modifier.fillMaxWidth()) {
+            Text("Start floating overlay")
+        }
+        OutlinedButton(onClick = onStopOverlay, modifier = Modifier.fillMaxWidth()) {
+            Text("Stop overlay")
+        }
+        Button(onClick = onOpenScan, modifier = Modifier.fillMaxWidth()) {
+            Text("Scan page with camera")
+        }
+        Text(
+            "Add your API key under AI Settings first. Works with OpenAI-compatible providers.",
+            style = MaterialTheme.typography.bodySmall
+        )
+    }
+}
+
+@Composable
+private fun SettingsTab(settings: AiSettingsStore) {
+    var apiKey by remember { mutableStateOf(settings.getApiKey()) }
+    var baseUrl by remember { mutableStateOf(settings.getBaseUrl()) }
+    var model by remember { mutableStateOf(settings.getModel()) }
+    var saved by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier
+            .padding(16.dp)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text("AI Settings", style = MaterialTheme.typography.headlineSmall)
+        Text(
+            "Bring your own API key. Supports OpenAI-compatible endpoints (OpenAI, Groq, OpenRouter, etc.).",
+            style = MaterialTheme.typography.bodyMedium
+        )
+
+        OutlinedTextField(
+            value = apiKey,
+            onValueChange = { apiKey = it },
+            label = { Text("API key") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
+        OutlinedTextField(
+            value = baseUrl,
+            onValueChange = { baseUrl = it },
+            label = { Text("API base URL") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
+        OutlinedTextField(
+            value = model,
+            onValueChange = { model = it },
+            label = { Text("Model name") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
+
+        Button(
+            onClick = {
+                settings.save(apiKey, baseUrl, model)
+                saved = true
+            },
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Text(
-                text = "Secure Reminder Assistant",
-                style = MaterialTheme.typography.headlineMedium
-            )
-            
-            Text(
-                text = "Features:\n• Floating overlay over browser\n• End-to-end encryption\n• Voice grammar correction\n• Anti-detection protection",
-                style = MaterialTheme.typography.bodyMedium
-            )
-            
-            Button(
-                onClick = { startOverlayService() },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Start Floating Assistant")
-            }
-            
-            Button(
-                onClick = { stopOverlayService() },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Stop Assistant")
-            }
+            Text("Save settings")
+        }
+
+        if (saved) {
+            Text("Saved securely on this device.", color = MaterialTheme.colorScheme.primary)
         }
     }
-    
-    private fun startOverlayService() {
-        val intent = Intent(this, OverlayService::class.java)
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-            startForegroundService(intent)
-        } else {
-            startService(intent)
+}
+
+@Composable
+private fun ScanShortcutTab(onOpenScan: () -> Unit) {
+    Column(
+        modifier = Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text("Camera scan", style = MaterialTheme.typography.headlineSmall)
+        Text("Open the camera scanner to read a page and send questions to your AI provider.")
+        Button(onClick = onOpenScan, modifier = Modifier.fillMaxWidth()) {
+            Text("Open scanner")
         }
-    }
-    
-    private fun stopOverlayService() {
-        val intent = Intent(this, OverlayService::class.java)
-        stopService(intent)
     }
 }

@@ -34,7 +34,6 @@ class OverlayService : Service() {
         
         viewModel = ViewModelProvider.AndroidViewModelFactory.getInstance(application)
             .create(ReminderViewModel::class.java)
-            .apply { ReminderViewModel(application) }
         
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         

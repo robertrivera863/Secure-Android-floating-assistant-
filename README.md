@@ -1,34 +1,64 @@
-# Secure Android Floating Assistant
+# Study Overlay
 
-An Android app with floating overlay, end-to-end encryption, anti-detection protection, and AI-powered coding help.
+A standalone Android app (not part of Echo1) with:
+
+- **Floating overlay** — reminders and notes while browsing or working in other apps
+- **Camera scan** — point at paper, a worksheet, or a quiz and read the text (OCR)
+- **Bring-your-own AI** — add your API key and connect any OpenAI-compatible provider
+- **Copy/paste** — copy AI answers and scanned text
 
 ## Features
-- **Floating overlay window** - Stays above browser apps without disappearing
-- **End-to-end encryption** - RSA/AES hybrid encryption for secure communication
-- **Anti-detection protection** - Root, debugger, emulator, and proxy detection to prevent piggybacking
-- **Network security** - Blocks WiFi snooping and cleartext traffic
-- **Voice grammar correction** - Real-time grammar fixing via voice toggle button
-- **AI coding help** - Built-in coding assistance for common questions
-- **Secure reminders** - Encrypted local storage for private reminders
 
-## Building
+| Feature | What it does |
+|---------|----------------|
+| Floating panel | Stays on top of other apps for quick notes |
+| Camera OCR | Captures text from a physical page |
+| Ask AI | Answer one question or **all questions on the page** |
+| API key settings | Encrypted on-device storage for your key |
+| Reminders | Save notes locally |
+
+## AI setup (required for AI answers)
+
+1. Open the app → **AI Settings**
+2. Add your **API key**
+3. Set **API base URL** (default: `https://api.openai.com/v1`)
+4. Set **model** (default: `gpt-4o-mini`)
+
+Works with OpenAI-compatible APIs such as OpenAI, Groq, and OpenRouter.
+
+## Scan a page
+
+1. Tap **Scan page with camera**
+2. Point at the worksheet or quiz
+3. Tap **Capture page**
+4. Choose **One question** or **All questions**
+5. Tap **Answer** → **Copy** the result
+
+## Build
+
 ```bash
-# Requires Android SDK
-./gradlew assembleRelease
+./gradlew assembleDebug
 ```
 
-## APK Description
-Secure Android floating assistant with end-to-end encryption and anti-hacker protection. Helps remote workers stay private while coding - keeps typing secure from network snoopers, provides floating reminders over any browser, and offers voice-powered grammar correction with toggle on/off button.
+APK output:
 
-## Installation
-1. Enable "Install from Unknown Sources" on your Android device
-2. Download the APK from releases or build from source
-3. Grant overlay permission when prompted
-4. Grant microphone permission for voice features
+```text
+app/build/outputs/apk/debug/app-debug.apk
+```
 
-## Security Highlights
-- No cleartext traffic (network_security_config.xml)
-- Encrypted shared preferences for key storage
-- RSA-2048 / AES-256 hybrid encryption
-- Anti-tampering, root, debugger, emulator detection
-- Application not debuggable, no backup, native libs not extractable
+## Install
+
+1. Enable install from unknown sources on your Android phone
+2. Install the APK
+3. Grant **overlay** and **camera** permissions when asked
+
+## Honest limits
+
+- OCR needs decent lighting and readable print
+- AI answers can be wrong — always verify
+- For practice sheets and personal notes, not for cheating on graded exams
+- Overlay privacy depends on your device; this does not defeat all screen monitoring
+
+## Separate from Echo1
+
+This repo is a small utility project. Echo1 (witness toolkit, language tutor, chat) lives elsewhere.
