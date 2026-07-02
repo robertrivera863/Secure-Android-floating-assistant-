@@ -28,5 +28,5 @@ interface ReminderDao {
     suspend fun delete(reminder: Reminder)
 
     @Query("DELETE FROM reminders WHERE isCompleted = 1")
-    suspend fun deleteCompleted()
+    suspend fun deleteCompleted(): Int
 }

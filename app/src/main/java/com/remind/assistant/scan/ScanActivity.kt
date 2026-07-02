@@ -104,6 +104,7 @@ private fun ScanScreen(
     onCapture: (ImageProxy, (String) -> Unit, (String) -> Unit) -> Unit
 ) {
     val context = LocalContext.current
+    val scanActivity = context as ScanActivity
     val scope = rememberCoroutineScope()
 
     var hasCameraPermission by remember {
@@ -155,12 +156,11 @@ private fun ScanScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(260.dp),
-                executor = (LocalContext.current as ScanActivity).cameraExecutor,
                 onCaptureClick = { imageCapture ->
                     busy = true
                     status = "Reading text..."
                     imageCapture.takePicture(
-                        executor,
+                        scanActivity.cameraExecutor,
                         object : ImageCapture.OnImageCapturedCallback() {
                             override fun onCaptureSuccess(image: ImageProxy) {
                                 onCapture(
@@ -265,7 +265,6 @@ private fun ScanScreen(
 @Composable
 private fun CameraPreview(
     modifier: Modifier = Modifier,
-    executor: java.util.concurrent.Executor,
     onCaptureClick: (ImageCapture) -> Unit
 ) {
     val context = LocalContext.current
@@ -275,7 +274,7 @@ private fun CameraPreview(
     LaunchedEffect(Unit) {
         val provider = ProcessCameraProvider.getInstance(context).get()
         val preview = Preview.Builder().build().also {
-            it.surfaceProvider = previewView.surfaceProvider
+            it.setSurfaceProvider(previewView.surfaceProvider)
         }
         val capture = ImageCapture.Builder()
             .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)

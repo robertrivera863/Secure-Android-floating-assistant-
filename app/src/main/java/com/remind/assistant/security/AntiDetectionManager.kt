@@ -50,7 +50,7 @@ class AntiDetectionManager(private val context: Context) {
     }
     
     private fun isDebuggerAttached(): Boolean {
-        return Debug.isDebuggerConnected() || Debug.waiter()
+        return Debug.isDebuggerConnected() || Debug.waitingForDebugger()
     }
     
     private fun isEmulator(): Boolean {
@@ -71,13 +71,9 @@ class AntiDetectionManager(private val context: Context) {
     }
     
     private fun hasProxy(): Boolean {
-        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val network = cm.activeNetwork ?: return false
-        val capabilities = cm.getNetworkCapabilities(network) ?: return false
-        
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_PROXY)
-        } else false
+        val proxyHost = System.getProperty("http.proxyHost")
+        val httpsProxyHost = System.getProperty("https.proxyHost")
+        return !proxyHost.isNullOrBlank() || !httpsProxyHost.isNullOrBlank()
     }
     
     private fun getAppSignature(): String {
